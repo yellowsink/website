@@ -106,9 +106,9 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 					)}
 					{ex().lensID && <span>{ex().lensID}</span>}
 					{ex().shutterSpeed && <span>{ex().shutterSpeed} sec</span>}
-					{ex().apertureSetting && (
+					{(ex().apertureSetting || ex().fNumber) && (
 						<span>
-							<em>f</em>/{ex().apertureSetting}
+							<em>f</em>/{ex().apertureSetting || ex().fNumber}
 						</span>
 					)}
 					{ex().focalLength && <span>{ex().focalLength}</span>}

@@ -73,15 +73,14 @@ function EditCheckboxRow(props: { starting: boolean; key: string; id: number; re
 		setCurrent(untrack(() => props.starting));
 	});
 
-	createEffect(on(current, () => {
-		modifyMutation.mutate({ [props.key]: current() })
-	}, { defer: true }));
-
 	const modifyMutation = useModifyPhoto(() => props.id);
 
 	return (
 		<div class="photo-sans photo-edit-row">
-			{props.key} <input type="checkbox" checked={current()} onchange={(e) => setCurrent(e.target.checked)} />
+			{props.key} <input type="checkbox" checked={current()} onchange={(e) => {
+			setCurrent(e.target.checked);
+			modifyMutation.mutate({ [props.key]: e.target.checked })
+		}} />
 		</div>
 	);
 }

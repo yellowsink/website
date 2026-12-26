@@ -38,7 +38,7 @@ function RollListingInner() {
 				"Loading, please wait..."
 			) : (
 				<ul>
-					{sortRolls(rolls.data).toReversed().map((roll) => {
+					{sortRolls(rolls.data!).toReversed().map((roll) => {
 						// need to keep the context intact by creating the mutation during rendering
 						const delMutation = useDeleteRoll(() => roll.id);
 						return (
@@ -75,7 +75,7 @@ function CategoryListingInner() {
 				"Loading, please wait..."
 			) : (
 				<ul>
-					{featured.data.map((cat) => (
+					{featured.data!.map((cat) => (
 						<li>
 							{isAuthed && <button onclick={() => removeMutation.mutate(cat.category)}>Delete</button>}
 							<a href={`/photo/by-category?cat=${cat.category}`}>{capitalize(cat.category)}</a>

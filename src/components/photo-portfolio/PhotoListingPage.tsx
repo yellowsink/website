@@ -8,7 +8,7 @@ import { EditRollModal } from "./EditRollModal.tsx";
 export function PhotoGrid(props: { roll?: number; category?: string, faves?: boolean }) {
 	const photos = useRollOrCategoryPhotos(
 		() => !props.roll,
-		() => props.roll || props.category,
+		() => (props.roll || props.category)!, // if this is undefined we hebben een serieus probleem
 	);
 
 	const urlAddon = props.roll ? `&roll=${props.roll}` : `&cat=${props.category}`;
@@ -19,7 +19,7 @@ export function PhotoGrid(props: { roll?: number; category?: string, faves?: boo
 				"Loading photos..."
 			) : (
 				<div class="photo-listing-grid">
-					{sortPhotos(photos.data).filter(p => !props.faves || p.is_fave).map((p) => (
+					{sortPhotos(photos.data!).filter(p => !props.faves || p.is_fave).map((p) => (
 						<a href={`/photo/photo?p=${p.id}${urlAddon}`}>
 							<RawPhoto photo={p} thumb />
 						</a>
@@ -33,7 +33,7 @@ export function PhotoGrid(props: { roll?: number; category?: string, faves?: boo
 export function PhotoGridsWithFaves(props: {roll?: number, category?: string }) {
 	const listingQuery = useRollOrCategoryPhotos(
 		() => !props.roll,
-		() => props.roll || props.category,
+		() => (props.roll || props.category)!, // see above comment
 	);
 	const areAnyFaves = createMemo(() => !!listingQuery.data?.find(p => p.is_fave));
 
@@ -55,10 +55,10 @@ export function PhotoListingPage(props: { roll?: number; category?: string }) {
 
 	return (
 		<div>
-			<h2>{props.roll ? (roll()?.name ?? "...") : `Category: ${capitalize(props.category)}`}</h2>
+			<h2>{props.roll ? (roll()?.name ?? "...") : `Category: ${capitalize(props.category ?? "")}`}</h2>
 
-			{roll() && <p class="photo-date">Added {roll().dateadded}</p>}
-			{roll()?.desc && <p>{addLineBreaks(roll().desc)}</p>}
+			{roll() && <p class="photo-date">Added {roll()!.dateadded}</p>}
+			{roll()?.desc && <p>{addLineBreaks(roll()?.desc!)}</p>}
 
 			{isAuthed && props.roll && (
 				<>
@@ -67,8 +67,10 @@ export function PhotoListingPage(props: { roll?: number; category?: string }) {
 				</>
 			)}
 
-			<AddPhotosModal isOpen={addModalOpen()} onClose={() => setAddModalOpen(false)} roll={props.roll} />
-			{roll() && <EditRollModal isOpen={editModalOpen()} onClose={() => setEditModalOpen(false)} roll={roll()} />}
+			{roll() && (<>
+				<AddPhotosModal isOpen={addModalOpen()} onClose={() => setAddModalOpen(false)} roll={props.roll!} />
+				<EditRollModal isOpen={editModalOpen()} onClose={() => setEditModalOpen(false)} roll={roll()!} />
+			</>)}
 
 			<PhotoGridsWithFaves roll={props.roll} category={props.category} />
 		</div>

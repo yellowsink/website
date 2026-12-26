@@ -47,8 +47,8 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 		setHideFull(true);
 		setTimeout(() => setHideFull(false), 30);
 	};
-	const goNextAndTrigger = () => (triggerHideFull(), props.goNext());
-	const goPrevAndTrigger = () => (triggerHideFull(), props.goPrev());
+	const goNextAndTrigger = () => (triggerHideFull(), props.goNext?.());
+	const goPrevAndTrigger = () => (triggerHideFull(), props.goPrev?.());
 
 	function listener(kp: KeyboardEvent) {
 		console.log(kp.key);
@@ -68,7 +68,7 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 				</span>{" "}
 				{roll()?.name ? (
 					<>
-						Film Roll: <a href={`/photo/by-roll?roll=${props.photo.roll}`}>{roll().name}</a>
+						Film Roll: <a href={`/photo/by-roll?roll=${props.photo.roll}`}>{roll()!.name}</a>
 					</>
 				) : (
 					<a href={`/photo/by-roll?roll=${props.photo.roll}`}>View Film Roll</a>
@@ -119,7 +119,7 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 								"Program AE": "Auto",
 								"Shutter speed priority AE": "Shutter Priority",
 								"Aperture-priority AE": "Aperture Priority",
-							}[ex().exposureProgram] ?? ex().exposureProgram}
+							}[ex().exposureProgram as string] ?? ex().exposureProgram}
 						</span>
 					)}
 				</div>
@@ -151,7 +151,7 @@ function PhotoPageInner() {
 	// get all photos, to power next and previous ids
 	const listingPhotos = useRollOrCategoryPhotos(
 		() => isNaN(rollId),
-		() => (isNaN(rollId) ? featuredCategory : rollId),
+		() => (isNaN(rollId) ? featuredCategory : rollId)!,
 	);
 	const sortedPhotos = createMemo(() => listingPhotos.data && sortPhotos(listingPhotos.data));
 
@@ -161,9 +161,9 @@ function PhotoPageInner() {
 		if (idx === undefined || idx < 0) return { loading: true } as const;
 
 		return {
-			photo: sortedPhotos()[idx],
-			next: sortedPhotos()[idx + 1]?.id,
-			prev: sortedPhotos()[idx - 1]?.id,
+			photo: sortedPhotos()![idx],
+			next: sortedPhotos()![idx + 1]?.id,
+			prev: sortedPhotos()![idx - 1]?.id,
 		} as const;
 	});
 
@@ -183,13 +183,13 @@ function PhotoPageInner() {
 			) : (
 				<>
 					<PhotoView
-						photo={photoData().photo}
-						goNext={photoData().next == null ? null : () => goTo(photoData().next)}
-						goPrev={photoData().prev == null ? null : () => goTo(photoData().prev)}
+						photo={photoData().photo!}
+						goNext={photoData().next == null ? undefined : () => goTo(photoData().next!)}
+						goPrev={photoData().prev == null ? undefined : () => goTo(photoData().prev!)}
 					/>
 
 					{!isNaN(rollId) || featuredCategory ? (
-						<PhotoGridsWithFaves roll={isNaN(rollId) ? undefined : rollId} category={featuredCategory} />
+						<PhotoGridsWithFaves roll={isNaN(rollId) ? undefined : rollId} category={featuredCategory!} />
 					) : (
 						""
 					)}

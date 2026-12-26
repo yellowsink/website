@@ -26,7 +26,7 @@ export function EditPhotoModal(props: {
 	goNext: () => void;
 	goPrev: () => void;
 }) {
-	let modalEl: HTMLDialogElement;
+	let modalEl: HTMLDialogElement = null!; // ref
 
 	onMount(() => {
 		modalEl.onclose = () => props.onClose();
@@ -47,7 +47,7 @@ export function EditPhotoModal(props: {
 			<button onclick={props.onClose}>Close</button>
 			<button onclick={() => (props.goPrev(), triggerReset())}>&lt;</button>
 			<button onclick={() => (props.goNext(), triggerReset())}>&gt;</button>
-			<EditBoxRow resetSignal={resetSignal} starting={props.photo.datetaken} key="taken" id={props.photo.id} />
+			<EditBoxRow resetSignal={resetSignal} starting={props.photo.datetaken ?? ""} key="taken" id={props.photo.id} />
 			<EditBoxRow resetSignal={resetSignal} starting={props.photo.name} key="name" id={props.photo.id} />
 			<EditBoxRow resetSignal={resetSignal} starting={props.photo.desc} key="desc" id={props.photo.id} />
 			<EditBoxRow resetSignal={resetSignal} starting={props.photo.categories} key="categories" id={props.photo.id} />

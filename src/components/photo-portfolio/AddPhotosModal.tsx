@@ -2,7 +2,7 @@ import { createEffect, createSignal, onMount } from "solid-js";
 import { useAddPhoto } from "./data.tsx";
 
 export function AddPhotosModal(props: { isOpen: boolean; onClose: () => void; roll: number }) {
-	let modalEl: HTMLDialogElement;
+	let modalEl: HTMLDialogElement = null!; // ref
 	const [displayProgress, setDisplayProgress] = createSignal(0);
 
 	onMount(() => {
@@ -32,7 +32,7 @@ export function AddPhotosModal(props: { isOpen: boolean; onClose: () => void; ro
 					let amtDone = 0;
 
 					await new Promise<void>((bigRes) => {
-						for (const f of files) {
+						for (const f of files ?? []) {
 							(async () => {
 								// fake concurrency :)
 								while (tickets === 0) await new Promise((res) => setTimeout(res, 100));
@@ -42,7 +42,7 @@ export function AddPhotosModal(props: { isOpen: boolean; onClose: () => void; ro
 
 								tickets++;
 								amtDone++;
-								if (amtDone === files.length) bigRes();
+								if (amtDone === files!.length) bigRes();
 								setDisplayProgress(amtDone);
 							})();
 						}

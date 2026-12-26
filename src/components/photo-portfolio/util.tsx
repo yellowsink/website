@@ -24,6 +24,6 @@ function sortByOriginalFilename(array: Photo[]) {
 	return array.toSorted((a, b) => originalPhotoFilename(a).localeCompare(originalPhotoFilename(b)));
 }
 
-export const sortPhotos = (photos: Photo[]) => sortByDate(sortByOriginalFilename(photos), (p) => p.datetaken);
+export const sortPhotos = (photos: Photo[]) => sortByDate(sortByOriginalFilename(photos), (p) => p.datetaken ?? "");
 
 export const sortRolls = (rolls: Roll[]) => sortByDate(rolls, (r) => r.dateadded);

@@ -1,20 +1,31 @@
-import { type Photo, useDeletePhoto, useModifyPhoto } from "./data.tsx";
-import {type Accessor, createEffect, createSignal, onMount, untrack, on, createMemo} from "solid-js";
+import {type Photo, useDeletePhoto, useModifyPhoto} from "./data.tsx";
+import {type Accessor, createEffect, createMemo, createSignal, on, onMount, untrack} from "solid-js";
 
 function EditBoxRow(props: { starting: string; key: string; id: number; resetSignal: Accessor<unknown> }) {
 	const [current, setCurrent] = createSignal(props.starting);
 
+	let startingSavedBlur = props.starting;
+	function blur() {
+		// stop unnecessary submits
+		if (current() === startingSavedBlur) return;
+
+		modifyMutation.mutate({ [props.key]: current() })
+		startingSavedBlur = current();
+	}
+
 	createEffect(() => {
 		props.resetSignal();
+		untrack(() => blur());
+
 		setCurrent(untrack(() => props.starting));
+		startingSavedBlur = untrack(current);
 	});
 
 	const modifyMutation = useModifyPhoto(() => props.id);
 
 	return (
-		<div class="photo-sans">
-			<input type="text" value={current()} onchange={(e) => setCurrent(e.target.value)} />
-			<button onclick={() => modifyMutation.mutate({ [props.key]: current() })}>Change {props.key}</button>
+		<div class="photo-sans photo-edit-row">
+			{props.key} <input type="text" value={current()} onchange={(e) => setCurrent(e.target.value)} onblur={blur} />
 		</div>
 	);
 }
@@ -22,26 +33,34 @@ function EditBoxRow(props: { starting: string; key: string; id: number; resetSig
 function EditBoxOverridesRow(props: { photo: Photo; key: string; }) {
 	const [current, setCurrent] = createSignal("");
 
+	let startingSavedBlur = JSON.parse(props.photo.overrides)[props.key] ?? "";
+	function blur() {
+		// stop unnecessary submits
+		if (current() === startingSavedBlur) return;
+
+		const newOverrides = structuredClone(JSON.parse(props.photo.overrides));
+		if (current()) newOverrides[props.key] = current()
+		else delete newOverrides[props.key];
+
+		modifyMutation.mutate({ overrides: JSON.stringify(newOverrides) });
+		startingSavedBlur = current();
+	}
+
 	// when id changes, reset.
 	const photoId = createMemo(() => props.photo.id);
 	createEffect(() => {
 		photoId();
-		const photo = untrack(() => props.photo);
-		setCurrent(JSON.parse(photo.overrides)[props.key] ?? "");
+		untrack(() => blur());
+
+		setCurrent(untrack(() => JSON.parse(props.photo.overrides)[props.key] ?? ""));
+		startingSavedBlur = untrack(current);
 	})
 
 	const modifyMutation = useModifyPhoto(photoId);
 
 	return (
-		<div class="photo-sans">
-			<input type="text" value={current()} onchange={(e) => setCurrent(e.target.value)} />
-			<button onclick={() => {
-				const newOverrides = structuredClone(JSON.parse(props.photo.overrides));
-				if (current()) newOverrides[props.key] = current()
-				else delete newOverrides[props.key];
-
-				modifyMutation.mutate({ overrides: JSON.stringify(newOverrides) });
-			}}>Change {props.key}</button>
+		<div class="photo-sans photo-edit-row">
+			{props.key} <input type="text" value={current()} onchange={(e) => setCurrent(e.target.value)} onblur={blur} />
 		</div>
 	);
 }
@@ -61,8 +80,8 @@ function EditCheckboxRow(props: { starting: boolean; key: string; id: number; re
 	const modifyMutation = useModifyPhoto(() => props.id);
 
 	return (
-		<div class="photo-sans">
-			{props.key}: <input type="checkbox" checked={current()} onchange={(e) => setCurrent(e.target.checked)} />
+		<div class="photo-sans photo-edit-row">
+			{props.key} <input type="checkbox" checked={current()} onchange={(e) => setCurrent(e.target.checked)} />
 		</div>
 	);
 }

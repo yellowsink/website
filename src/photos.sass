@@ -58,3 +58,12 @@
 
 .photo-sans
 	font-family: sans-serif
+
+
+.photo-edit-row
+	display: flex
+	gap: 1rem
+
+	// float boxes right
+	&:has(> input[type=text])
+		justify-content: space-between

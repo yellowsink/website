@@ -104,14 +104,14 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 							{ex().make ?? ""} {ex().cameraModelName ?? ""}
 						</span>
 					)}
-					{ex().lensID && <span>{ex().lensID}</span>}
+					{ex().lensID && !ex().lensID.startsWith("E-Mount, T") && <span>{ex().lensID}</span>}
 					{ex().shutterSpeed && <span>{ex().shutterSpeed} sec</span>}
-					{(ex().apertureSetting || ex().fNumber) && (
+					{(ex().apertureSetting || ex().fNumber) && (ex().apertureSetting || ex().fNumber) > 1 && (
 						<span>
 							<em>f</em>/{ex().apertureSetting || ex().fNumber}
 						</span>
 					)}
-					{ex().focalLength && <span>{ex().focalLength}</span>}
+					{ex().focalLength && ex().focalLength !== "0.0 mm" && <span>{ex().focalLength}</span>}
 					{ex().iso && <span>ISO {ex().iso}</span>}
 					{ex().exposureProgram && (
 						<span>

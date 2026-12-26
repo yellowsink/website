@@ -6,10 +6,18 @@ function EditBoxRow(props: { starting: string; key: string; id: number }) {
 
 	const modifyMutation = useModifyRoll(() => props.id);
 
+	let startingSavedBlur = props.starting;
+	function blur() {
+		// stop unnecessary submits
+		if (current() === startingSavedBlur) return;
+
+		modifyMutation.mutate({ [props.key]: current() })
+		startingSavedBlur = current();
+	}
+
 	return (
-		<div class="photo-edit-row">
-			<input type="text" value={current()} onchange={(e) => setCurrent(e.target.value)} />
-			<button onclick={() => modifyMutation.mutate({ [props.key]: current() })}>Change {props.key}</button>
+		<div class="photo-sans photo-edit-row">
+			{props.key} <input type="text" value={current()} onchange={(e) => setCurrent(e.target.value)} onblur={blur} />
 		</div>
 	);
 }
@@ -19,10 +27,18 @@ function EditAreaRow(props: { starting: string; key: string; id: number }) {
 
 	const modifyMutation = useModifyRoll(() => props.id);
 
+	let startingSavedBlur = props.starting;
+	function blur() {
+		// stop unnecessary submits
+		if (current() === startingSavedBlur) return;
+
+		modifyMutation.mutate({ [props.key]: current() })
+		startingSavedBlur = current();
+	}
+
 	return (
-		<div class="photo-edit-row">
-			<textarea value={current()} onchange={(e) => setCurrent(e.target.value)} />
-			<button onclick={() => modifyMutation.mutate({ [props.key]: current() })}>Change {props.key}</button>
+		<div style="display: flex; margin: 1rem 0">
+			<textarea style="flex: 1; height: 10rem" value={current()} onchange={(e) => setCurrent(e.target.value)} onblur={blur} />
 		</div>
 	);
 }
@@ -50,11 +66,13 @@ export function EditRollModal(props: { isOpen: boolean; onClose: () => void; rol
 			<EditBoxRow starting={props.roll.name ?? ""} key="name" id={props.roll.id} />
 			<EditAreaRow starting={props.roll.desc ?? ""} key="desc" id={props.roll.id} />
 
-			<button onclick={() => deleteMutation.mutate()}>Delete roll</button>
+			<div>
+				<button onclick={() => deleteMutation.mutate()}>Delete roll</button>
 
-			<button onclick={() => removeTimesMutation.mutate(props.roll.id)}>
-				Delete all taken times (this roll was shot on film)
-			</button>
+				<button onclick={() => removeTimesMutation.mutate(props.roll.id)}>
+					Delete all taken times (this roll was shot on film)
+				</button>
+			</div>
 		</dialog>
 	);
 }

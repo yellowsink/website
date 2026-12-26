@@ -68,10 +68,10 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 				</span>{" "}
 				{roll()?.name ? (
 					<>
-						Film Roll: <a href={`/photo/by-roll?roll=${props.photo.roll}`}>{roll()!.name}</a>
+						Collection: <a href={`/photo/by-roll?roll=${props.photo.roll}`}>{roll()!.name}</a>
 					</>
 				) : (
-					<a href={`/photo/by-roll?roll=${props.photo.roll}`}>View Film Roll</a>
+					<a href={`/photo/by-roll?roll=${props.photo.roll}`}>View Collection</a>
 				)}
 				; Categories:{" "}
 				{props.photo.categories

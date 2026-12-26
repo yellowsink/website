@@ -25,7 +25,7 @@ function RollListingInner() {
 
 	return (
 		<div>
-			<h3>Browse by Film Roll</h3>
+			<h3>Browse by Collection</h3>
 
 			{isAuthed && (
 				<>

@@ -39,7 +39,7 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 
 	const [editModalOpen, setEditModalOpen] = createSignal(false);
 
-	const ex = createMemo(() => props.photo.exif ? JSON.parse(props.photo.exif) : undefined);
+	const ex = createMemo(() => ({...JSON.parse(props.photo.exif), ...JSON.parse(props.photo.overrides) }));
 
 	// blank full size image when navigating to prevent the old one sticking for too long and feeling sluggish
 	const [hideFull, setHideFull] = createSignal(false);
@@ -104,6 +104,7 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 							{ex().make ?? ""} {ex().cameraModelName ?? ""}
 						</span>
 					)}
+					{props.photo.film_stock && <span>{props.photo.film_stock}</span>}
 					{ex().lensID && !ex().lensID.startsWith("E-Mount, T") && <span>{ex().lensID}</span>}
 					{ex().shutterSpeed && <span>{ex().shutterSpeed} sec</span>}
 					{(ex().apertureSetting || ex().fNumber) && (ex().apertureSetting || ex().fNumber) > 1 && (

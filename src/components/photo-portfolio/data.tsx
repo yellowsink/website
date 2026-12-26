@@ -18,7 +18,9 @@ export interface Photo {
 	desc: string;
 	is_fave: boolean;
 	categories: string; // comma separated
-	exif: string | null;
+	exif: string;
+	film_stock: string | null;
+	overrides: string;
 }
 
 export interface FeaturedCategory {

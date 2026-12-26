@@ -31,14 +31,14 @@ function EditBoxRow(props: { starting: string; key: string; id: number; resetSig
 }
 
 function EditBoxOverridesRow(props: { photo: Photo; key: string; }) {
-	const [current, setCurrent] = createSignal("");
+	const [current, setCurrent] = createSignal(JSON.parse(props.photo.overrides)[props.key] ?? "");
 
-	let startingSavedBlur = JSON.parse(props.photo.overrides)[props.key] ?? "";
+	let startingSavedBlur = current();
 	function blur() {
 		// stop unnecessary submits
 		if (current() === startingSavedBlur) return;
 
-		const newOverrides = structuredClone(JSON.parse(props.photo.overrides));
+		const newOverrides = JSON.parse(props.photo.overrides);
 		if (current()) newOverrides[props.key] = current()
 		else delete newOverrides[props.key];
 

@@ -151,7 +151,7 @@ export function EditRollModal(props: { isOpen: boolean; onClose: () => void; rol
 				<MassOverrideRow roll={props.roll} key="make" />
 				<MassOverrideRow roll={props.roll} key="cameraModelName" />
 				<MassOverrideRow roll={props.roll} key="lensID" />
-				<MassOverrideRow roll={props.roll} key="fNumber" />
+				<MassOverrideRow roll={props.roll} key="apertureSetting" />
 				<MassOverrideRow roll={props.roll} key="focalLength" />
 				<MassOverrideRow roll={props.roll} key="iso" />
 			</div>

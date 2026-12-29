@@ -133,7 +133,7 @@ export function EditPhotoModal(props: {
 				<EditBoxOverridesRow photo={props.photo} key="make" />
 				<EditBoxOverridesRow photo={props.photo} key="cameraModelName" />
 				<EditBoxOverridesRow photo={props.photo} key="lensID" />
-				<EditBoxOverridesRow photo={props.photo} key="fNumber" />
+				<EditBoxOverridesRow photo={props.photo} key="apertureSetting" />
 				<EditBoxOverridesRow photo={props.photo} key="focalLength" />
 				<EditBoxOverridesRow photo={props.photo} key="iso" />
 			</div>

@@ -28,7 +28,7 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 
 	const [editModalOpen, setEditModalOpen] = createSignal(false);
 
-	const ex = createMemo(() => ({...JSON.parse(props.photo.exif), ...JSON.parse(props.photo.overrides) }));
+	const ex = createMemo(() => ({ ...JSON.parse(props.photo.exif), ...JSON.parse(props.photo.overrides) }));
 
 	// blank full size image when navigating to prevent the old one sticking for too long and feeling sluggish
 	const [hideFull, setHideFull] = createSignal(false);

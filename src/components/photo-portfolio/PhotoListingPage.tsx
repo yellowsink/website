@@ -5,23 +5,21 @@ import {
 	TanstackProvider,
 	useModifyPhoto,
 	useRollById,
-	useRollOrCategoryPhotos
+	useRollOrCategoryPhotos,
 } from "./data.tsx";
 import { createMemo, createSignal } from "solid-js";
 import { addLineBreaks, capitalize, sortPhotos } from "./util.tsx";
 import { AddPhotosModal } from "./AddPhotosModal.tsx";
 import { EditRollModal } from "./EditRollModal.tsx";
 
-
-export function PhotoThumbnail(props: { photo: Photo, href: string }) {
+export function PhotoThumbnail(props: { photo: Photo; href: string }) {
 	const mutation = useModifyPhoto(() => props.photo.id);
 
 	return (
-		<div style={{display: isAuthed ? "" : "contents", position: "relative"}}>
-			<a href={props.href}><img
-				src={photoUrlForId(props.photo.id, true)}
-				alt={props.photo.desc}
-			/></a>
+		<div style={{ display: isAuthed ? "" : "contents", position: "relative" }}>
+			<a href={props.href}>
+				<img src={photoUrlForId(props.photo.id, true)} alt={props.photo.desc} />
+			</a>
 			{isAuthed && (
 				<div
 					style={{
@@ -35,16 +33,18 @@ export function PhotoThumbnail(props: { photo: Photo, href: string }) {
 						"border-bottom-right-radius": ".5rem",
 						filter: props.photo.fave ? "" : "grayscale()",
 						cursor: "pointer",
-						"user-select": "none"
+						"user-select": "none",
 					}}
-					onclick={() => mutation.mutate({fave: !props.photo.fave})}
-				>⭐️</div>
+					onclick={() => mutation.mutate({ fave: !props.photo.fave })}
+				>
+					⭐️
+				</div>
 			)}
 		</div>
 	);
 }
 
-export function PhotoGrid(props: { roll?: number; category?: string, faves?: boolean }) {
+export function PhotoGrid(props: { roll?: number; category?: string; faves?: boolean }) {
 	const photos = useRollOrCategoryPhotos(
 		() => !props.roll,
 		() => (props.roll || props.category)!, // if this is undefined we hebben een serieus probleem
@@ -58,31 +58,37 @@ export function PhotoGrid(props: { roll?: number; category?: string, faves?: boo
 				"Loading photos..."
 			) : (
 				<div class="photo-listing-grid">
-					{sortPhotos(photos.data!).filter(p => !props.faves || p.fave).map((p) => (
+					{sortPhotos(photos.data!)
+						.filter((p) => !props.faves || p.fave)
+						.map((p) => (
 							<PhotoThumbnail photo={p} href={`/photo/photo?p=${p.id}${urlAddon}`} />
-					))}
+						))}
 				</div>
 			)}
 		</div>
 	);
 }
 
-export function PhotoGridsWithFaves(props: {roll?: number, category?: string }) {
+export function PhotoGridsWithFaves(props: { roll?: number; category?: string }) {
 	const listingQuery = useRollOrCategoryPhotos(
 		() => !props.roll,
 		() => (props.roll || props.category)!, // see above comment
 	);
-	const areAnyFaves = createMemo(() => !!listingQuery.data?.find(p => p.fave));
+	const areAnyFaves = createMemo(() => !!listingQuery.data?.find((p) => p.fave));
 
-	return (<>
-		{areAnyFaves() && (<>
-			<h3>Picks</h3>
-			<PhotoGrid roll={props.roll} category={props.category} faves />
-			<h3>All Photos</h3>
-		</>)}
+	return (
+		<>
+			{areAnyFaves() && (
+				<>
+					<h3>Picks</h3>
+					<PhotoGrid roll={props.roll} category={props.category} faves />
+					<h3>All Photos</h3>
+				</>
+			)}
 
-		<PhotoGrid roll={props.roll} category={props.category} />
-	</>)
+			<PhotoGrid roll={props.roll} category={props.category} />
+		</>
+	);
 }
 
 export function PhotoListingPage(props: { roll?: number; category?: string }) {
@@ -104,10 +110,12 @@ export function PhotoListingPage(props: { roll?: number; category?: string }) {
 				</>
 			)}
 
-			{roll() && (<>
-				<AddPhotosModal isOpen={addModalOpen()} onClose={() => setAddModalOpen(false)} roll={props.roll!} />
-				<EditRollModal isOpen={editModalOpen()} onClose={() => setEditModalOpen(false)} roll={roll()!} />
-			</>)}
+			{roll() && (
+				<>
+					<AddPhotosModal isOpen={addModalOpen()} onClose={() => setAddModalOpen(false)} roll={props.roll!} />
+					<EditRollModal isOpen={editModalOpen()} onClose={() => setEditModalOpen(false)} roll={roll()!} />
+				</>
+			)}
 
 			<PhotoGridsWithFaves roll={props.roll} category={props.category} />
 		</div>

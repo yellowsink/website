@@ -1,5 +1,5 @@
-import {type Photo, useDeletePhoto, useModifyPhoto} from "./data.tsx";
-import {type Accessor, createEffect, createMemo, createSignal, on, onMount, untrack} from "solid-js";
+import { type Photo, useDeletePhoto, useModifyPhoto } from "./data.tsx";
+import { type Accessor, createEffect, createMemo, createSignal, on, onMount, untrack } from "solid-js";
 
 function EditBoxRow(props: { starting: string; key: string; id: number; resetSignal: Accessor<unknown> }) {
 	const [current, setCurrent] = createSignal(props.starting);
@@ -9,7 +9,7 @@ function EditBoxRow(props: { starting: string; key: string; id: number; resetSig
 		// stop unnecessary submits
 		if (current() === startingSavedBlur) return;
 
-		modifyMutation.mutate({ [props.key]: current() })
+		modifyMutation.mutate({ [props.key]: current() });
 		startingSavedBlur = current();
 	}
 
@@ -30,7 +30,7 @@ function EditBoxRow(props: { starting: string; key: string; id: number; resetSig
 	);
 }
 
-function EditBoxOverridesRow(props: { photo: Photo; key: string; }) {
+function EditBoxOverridesRow(props: { photo: Photo; key: string }) {
 	const [current, setCurrent] = createSignal(JSON.parse(props.photo.overrides)[props.key] ?? "");
 
 	let startingSavedBlur = current();
@@ -39,7 +39,7 @@ function EditBoxOverridesRow(props: { photo: Photo; key: string; }) {
 		if (current() === startingSavedBlur) return;
 
 		const newOverrides = JSON.parse(props.photo.overrides);
-		if (current()) newOverrides[props.key] = current()
+		if (current()) newOverrides[props.key] = current();
 		else delete newOverrides[props.key];
 
 		modifyMutation.mutate({ overrides: JSON.stringify(newOverrides) });
@@ -54,7 +54,7 @@ function EditBoxOverridesRow(props: { photo: Photo; key: string; }) {
 
 		setCurrent(untrack(() => JSON.parse(props.photo.overrides)[props.key] ?? ""));
 		startingSavedBlur = untrack(current);
-	})
+	});
 
 	const modifyMutation = useModifyPhoto(photoId);
 
@@ -77,10 +77,15 @@ function EditCheckboxRow(props: { starting: boolean; key: string; id: number; re
 
 	return (
 		<div class="photo-sans photo-edit-row">
-			{props.key} <input type="checkbox" checked={current()} onchange={(e) => {
-			setCurrent(e.target.checked);
-			modifyMutation.mutate({ [props.key]: e.target.checked })
-		}} />
+			{props.key}{" "}
+			<input
+				type="checkbox"
+				checked={current()}
+				onchange={(e) => {
+					setCurrent(e.target.checked);
+					modifyMutation.mutate({ [props.key]: e.target.checked });
+				}}
+			/>
 		</div>
 	);
 }
@@ -108,7 +113,7 @@ export function EditPhotoModal(props: {
 	// just used to reset all the boxes on navigate
 	// jank tho
 	const [resetSignal, triggerReset] = createSignal(props.photo.id, { equals: false });
-	createEffect(() => triggerReset(props.photo.id))
+	createEffect(() => triggerReset(props.photo.id));
 
 	return (
 		/* this keydown interceptor is now just a convenience thing for <input>s, not required to prevent desyncs */
@@ -120,13 +125,13 @@ export function EditPhotoModal(props: {
 			<EditBoxRow resetSignal={resetSignal} starting={props.photo.name} key="name" id={props.photo.id} />
 			<EditBoxRow resetSignal={resetSignal} starting={props.photo.desc} key="desc" id={props.photo.id} />
 			<EditBoxRow resetSignal={resetSignal} starting={props.photo.categories} key="categories" id={props.photo.id} />
-			<EditBoxRow resetSignal={resetSignal} starting={props.photo.film_stock ?? ""} key="film_stock" id={props.photo.id} />
-			<EditCheckboxRow
+			<EditBoxRow
 				resetSignal={resetSignal}
-				starting={props.photo.fave}
-				key="fave"
+				starting={props.photo.film_stock ?? ""}
+				key="film_stock"
 				id={props.photo.id}
 			/>
+			<EditCheckboxRow resetSignal={resetSignal} starting={props.photo.fave} key="fave" id={props.photo.id} />
 
 			<span class="photo-sans">Overrides:</span>
 			<div style="margin-left: 1.5rem">
@@ -138,7 +143,9 @@ export function EditPhotoModal(props: {
 				<EditBoxOverridesRow photo={props.photo} key="iso" />
 			</div>
 
-			<button style="margin-top: 1rem" onclick={() => deleteMutation.mutate()}>Delete photo</button>
+			<button style="margin-top: 1rem" onclick={() => deleteMutation.mutate()}>
+				Delete photo
+			</button>
 		</dialog>
 	);
 }

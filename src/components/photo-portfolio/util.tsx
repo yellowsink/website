@@ -9,7 +9,8 @@ export const capitalize = (str: string) =>
 		.join(" ");
 
 // only works for photos after the uuid change, but should be graceful Enough in cases where that doesn't work
-const originalPhotoFilename = (p: Photo) => p.filename.slice("1802f7b0-1f1d-4b60-b44d-324cbf27b597-".length) || p.filename;
+const originalPhotoFilename = (p: Photo) =>
+	p.filename.slice("1802f7b0-1f1d-4b60-b44d-324cbf27b597-".length) || p.filename;
 
 export function addLineBreaks(rawStr: string) {
 	const lines = rawStr.split("\n");

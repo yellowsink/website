@@ -67,5 +67,10 @@ export default defineConfig(
 			}),
 			solidJs(),
 		],
+		vite: {
+			server: {
+				allowedHosts: ["arima", "localhost"]
+			}
+		}
 	},
 );

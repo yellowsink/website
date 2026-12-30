@@ -11,17 +11,6 @@ import { EditPhotoModal } from "./EditPhotoModal.tsx";
 import { createMemo, createSignal, onCleanup } from "solid-js";
 import { capitalize, sortPhotos } from "./util.tsx";
 
-export function RawPhoto(props: { photo: Photo; thumb?: boolean; style?: string; class?: string }) {
-	return (
-		<img
-			src={photoUrlForId(props.photo.id, props.thumb)}
-			alt={props.photo.desc}
-			style={props.style}
-			class={props.class}
-		/>
-	);
-}
-
 export function StackedPhoto(props: { photo: Photo; hideFull?: boolean }) {
 	const exif = createMemo(() => props.photo.exif && JSON.parse(props.photo.exif));
 	const aspectRatio = () => exif() && exif().imageWidth / exif().imageHeight;

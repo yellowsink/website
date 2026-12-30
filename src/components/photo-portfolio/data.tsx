@@ -16,7 +16,7 @@ export interface Photo {
 	dateadded: string;
 	name: string;
 	desc: string;
-	is_fave: boolean;
+	fave: boolean;
 	categories: string; // comma separated
 	exif: string;
 	film_stock: string | null;

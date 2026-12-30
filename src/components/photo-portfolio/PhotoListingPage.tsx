@@ -1,9 +1,48 @@
-import { isAuthed, TanstackProvider, useRollById, useRollOrCategoryPhotos } from "./data.tsx";
+import {
+	isAuthed,
+	type Photo,
+	photoUrlForId,
+	TanstackProvider,
+	useModifyPhoto,
+	useRollById,
+	useRollOrCategoryPhotos
+} from "./data.tsx";
 import { createMemo, createSignal } from "solid-js";
-import { RawPhoto } from "./PhotoView.tsx";
 import { addLineBreaks, capitalize, sortPhotos } from "./util.tsx";
 import { AddPhotosModal } from "./AddPhotosModal.tsx";
 import { EditRollModal } from "./EditRollModal.tsx";
+
+
+export function PhotoThumbnail(props: { photo: Photo, href: string }) {
+	const mutation = useModifyPhoto(() => props.photo.id);
+
+	return (
+		<div style={{display: isAuthed ? "" : "contents", position: "relative"}}>
+			<a href={props.href}><img
+				src={photoUrlForId(props.photo.id, true)}
+				alt={props.photo.desc}
+			/></a>
+			{isAuthed && (
+				<div
+					style={{
+						position: "absolute",
+						top: 0,
+						left: 0,
+						background: "rgba(0,0,0,70%)",
+						padding: ".125rem",
+						"padding-bottom": ".25rem",
+						"line-height": 1,
+						"border-bottom-right-radius": ".5rem",
+						filter: props.photo.fave ? "" : "grayscale()",
+						cursor: "pointer",
+						"user-select": "none"
+					}}
+					onclick={() => mutation.mutate({fave: !props.photo.fave})}
+				>⭐️</div>
+			)}
+		</div>
+	);
+}
 
 export function PhotoGrid(props: { roll?: number; category?: string, faves?: boolean }) {
 	const photos = useRollOrCategoryPhotos(
@@ -19,10 +58,8 @@ export function PhotoGrid(props: { roll?: number; category?: string, faves?: boo
 				"Loading photos..."
 			) : (
 				<div class="photo-listing-grid">
-					{sortPhotos(photos.data!).filter(p => !props.faves || p.is_fave).map((p) => (
-						<a href={`/photo/photo?p=${p.id}${urlAddon}`}>
-							<RawPhoto photo={p} thumb />
-						</a>
+					{sortPhotos(photos.data!).filter(p => !props.faves || p.fave).map((p) => (
+							<PhotoThumbnail photo={p} href={`/photo/photo?p=${p.id}${urlAddon}`} />
 					))}
 				</div>
 			)}
@@ -35,7 +72,7 @@ export function PhotoGridsWithFaves(props: {roll?: number, category?: string }) 
 		() => !props.roll,
 		() => (props.roll || props.category)!, // see above comment
 	);
-	const areAnyFaves = createMemo(() => !!listingQuery.data?.find(p => p.is_fave));
+	const areAnyFaves = createMemo(() => !!listingQuery.data?.find(p => p.fave));
 
 	return (<>
 		{areAnyFaves() && (<>

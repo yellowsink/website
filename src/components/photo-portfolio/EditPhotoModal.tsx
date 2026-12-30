@@ -123,7 +123,7 @@ export function EditPhotoModal(props: {
 			<EditBoxRow resetSignal={resetSignal} starting={props.photo.film_stock ?? ""} key="film_stock" id={props.photo.id} />
 			<EditCheckboxRow
 				resetSignal={resetSignal}
-				starting={props.photo.is_fave}
+				starting={props.photo.fave}
 				key="fave"
 				id={props.photo.id}
 			/>

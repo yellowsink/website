@@ -28,7 +28,15 @@ export function PhotoView(props: { photo: Photo; goNext?: () => void; goPrev?: (
 
 	const [editModalOpen, setEditModalOpen] = createSignal(false);
 
-	const ex = createMemo(() => ({ ...JSON.parse(props.photo.exif), ...JSON.parse(props.photo.overrides) }));
+	const ex = createMemo(() => {
+		const mergedExif = { ...JSON.parse(props.photo.exif), ...JSON.parse(props.photo.overrides) };
+
+		// "Canon Canon EOS R6"
+		if (mergedExif.make && mergedExif.cameraModelName?.toLowerCase().startsWith(mergedExif.make.toLowerCase()))
+			mergedExif.cameraModelName = mergedExif.cameraModelName.slice(mergedExif.make.length).trimStart();
+
+		return mergedExif;
+	});
 
 	// blank full size image when navigating to prevent the old one sticking for too long and feeling sluggish
 	const [hideFull, setHideFull] = createSignal(false);
